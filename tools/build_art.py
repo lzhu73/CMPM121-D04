@@ -60,7 +60,7 @@ def reset_scene():
 # --- Materials ------------------------------------------------------------------
 
 
-def pbr_material(name, color, metallic=0.0, roughness=0.5, emission=None, strength=1.0):
+def pbr_material(name, color, metallic=0.0, roughness=0.5, emission=None, strength=1.0, opacity=1.0):
     """A Principled BSDF using only inputs glTF keeps. Returns its index in MATERIALS.
     Emission above about 1 blooms in the game, because the stage has glow switched on."""
     material = bpy.data.materials.new(name)
@@ -72,6 +72,7 @@ def pbr_material(name, color, metallic=0.0, roughness=0.5, emission=None, streng
     bsdf.inputs["Base Color"].default_value = srgb(color)
     bsdf.inputs["Metallic"].default_value = metallic
     bsdf.inputs["Roughness"].default_value = roughness
+    bsdf.inputs["Alpha"].default_value = opacity
     if emission:  # glTF keeps a color up to 1 plus a strength (KHR_materials_emissive_strength)
         bsdf.inputs["Emission Color"].default_value = srgb(emission)
         bsdf.inputs["Emission Strength"].default_value = strength
@@ -87,7 +88,7 @@ def srgb(hex_code):
 
 
 def make_materials():
-    """One material per voxel character. Runs after reset_scene(), which would erase them."""
+    """One material per v  oxel character. Runs after reset_scene(), which would erase them."""
     PALETTE.update({
         "#": pbr_material("Scales", "#0032a7dd", metallic=0.2, roughness=0.45),
         "*": pbr_material("Gold", "#f2bf3a", metallic=1.0, roughness=0.3),
@@ -97,8 +98,8 @@ def make_materials():
         "s": pbr_material("Stone", "#53b8d1", roughness=0.85),
         "t": pbr_material("Moss", "#35A465", roughness=0.9),
         "w": pbr_material("Brick", "#000437", roughness=0.9),
-        "v": pbr_material("Water", "#18326edd", emission="#152757dd", strength=4.0),
-        "f": pbr_material("Fish", "#d2ffe6ff", roughness= 1 )
+        "v": pbr_material("Water", "#87CEFA", opacity=0.1),
+        "f": pbr_material("Fish", "#e6953eff", roughness= 1 )
     })
 
 
@@ -220,6 +221,11 @@ def build_food(bm):
     wffw
     ..f.
     ....
+    """, """
+    .f..
+    .f..
+    ....
+
     """])
 
 def build_floor(bm):

@@ -23,18 +23,6 @@ static func bordered(grid_size: Vector2i) -> Board:
 	return board
 
 
-func add_pond(center: Vector2i, radius: Vector2i) -> void:
-	for x in range(center.x - radius.x, center.x + radius.x + 1):
-		for y in range(center.y - radius.y, center.y + radius.y + 1):
-			var cell := Vector2i(x, y)
-			if kind_at(cell) != "floor":
-				continue
-			var dx := float(x - center.x) / maxf(radius.x, 0.5)
-			var dy := float(y - center.y) / maxf(radius.y, 0.5)
-			if dx * dx + dy * dy <= 1.0:
-				tiles[cell] = "water"
-
-
 func kind_at(cell: Vector2i) -> String:
 	return tiles.get(cell, "wall")  # off the board counts as wall
 
