@@ -43,9 +43,24 @@ func _ready() -> void:
 
 	add_child(status_label)
 	status_label.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
+	status_label.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	status_label.grow_vertical = Control.GROW_DIRECTION_BOTH
 	status_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	status_label.add_theme_font_size_override("font_size", 28)
-	status_label.add_theme_constant_override("outline_size", 6)
+	status_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	status_label.add_theme_constant_override("outline_size", 3)
+
+	var background := StyleBoxFlat.new()
+	background.bg_color = Color(0.20, 0.20, 0.20, 0.60)
+	background.set_corner_radius_all(10)
+	background.content_margin_left = 24
+	background.content_margin_right = 24
+	background.content_margin_top = 14
+	background.content_margin_bottom = 14
+	status_label.add_theme_stylebox_override("normal", background)
+	score_label.add_theme_stylebox_override("normal", background)
+
+	get_viewport().size_changed.connect(_update_status_size)
+	_update_status_size()
 
 	_restart()
 
@@ -142,6 +157,11 @@ func _restart() -> void:
 	camera.position = _center(session.dragon.body[0]) + CAMERA_OFFSET
 	_sync_all()
 
+func _update_status_size() -> void:
+	var height := get_viewport().get_visible_rect().size.y
+	var font_size := clampi(roundi(height * 0.05), 24, 48)
+	status_label.add_theme_font_size_override("font_size", font_size)
+	score_label.add_theme_font_size_override("font_size", font_size) 
 
 func _sync_all() -> void:
 	var level_name := level_files[level_index].get_basename()
@@ -157,7 +177,7 @@ func _draw_food_and_score() -> void:
 	food_model.visible = session.food != Session.NO_FOOD
 	if food_model.visible:
 		food_model.position = _center(session.food)
-	score_label.text = "Score: %d\n" % session.score
+	score_label.text = "Score: %d" % session.score
 
 
 func _draw_dragon() -> void:
