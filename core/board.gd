@@ -19,7 +19,6 @@ static func bordered(grid_size: Vector2i) -> Board:
 		for y in grid_size.y:
 			var edge := x == 0 or y == 0 or x == grid_size.x - 1 or y == grid_size.y - 1
 			board.tiles[Vector2i(x, y)] = "wall" if edge else "floor"
-	board.add_pond(Vector2i(10, 7), Vector2i(3, 2))
 	return board
 
 
