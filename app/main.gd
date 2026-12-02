@@ -157,11 +157,13 @@ func _restart() -> void:
 	camera.position = _center(session.dragon.body[0]) + CAMERA_OFFSET
 	_sync_all()
 
+
 func _update_status_size() -> void:
 	var height := get_viewport().get_visible_rect().size.y
 	var font_size := clampi(roundi(height * 0.05), 24, 48)
 	status_label.add_theme_font_size_override("font_size", font_size)
-	score_label.add_theme_font_size_override("font_size", font_size) 
+	score_label.add_theme_font_size_override("font_size", font_size)
+
 
 func _sync_all() -> void:
 	var level_name := level_files[level_index].get_basename()
