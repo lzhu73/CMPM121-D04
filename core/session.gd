@@ -12,9 +12,13 @@ var over := false
 var rng := RandomNumberGenerator.new()
 
 
-func _init(grid_size: Vector2i) -> void:
-	board = Board.bordered(grid_size)
-	dragon = Dragon.new(grid_size)
+func _init(grid_size: Vector2i, level_board: Board = null) -> void:
+	if level_board == null:
+		board = Board.bordered(grid_size)
+	else:
+		board = level_board
+
+	dragon = Dragon.new(board.size)
 	rng.seed = 121
 	_place_food()
 
@@ -22,10 +26,8 @@ func _init(grid_size: Vector2i) -> void:
 func turn(direction: Vector2i) -> void:
 	if over:
 		return
-	if not started:
-		if direction == -dragon.heading:
-			return
-		started = true
+
+	started = true
 	dragon.turn(direction)
 
 

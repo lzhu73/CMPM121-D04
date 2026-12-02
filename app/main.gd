@@ -2,8 +2,8 @@
 ## It never decides rules: those live in core/session.gd.
 extends Node3D
 
-const GRID := Vector2i(48, 48)  # your call: bigger grids make the dragon feel finer
-const TICK_SECONDS := 0.1
+# const GRID := Vector2i(48, 48)  # your call: bigger grids make the dragon feel finer
+const TICK_SECONDS := 0.15
 const CAMERA_OFFSET := Vector3(0, 11, 7.5)  # above and behind the head
 const DIRECTIONS := {
 	"ui_up": Vector2i.UP,
@@ -12,7 +12,10 @@ const DIRECTIONS := {
 	"ui_right": Vector2i.RIGHT,
 }
 
-var session := Session.new(GRID)
+var session: Session
+var level_files: PackedStringArray = []
+var level_index := 0
+var stage: Stage
 var meshes := {}  # kit piece name -> Mesh, shared by everything that shows it (Flyweight)
 var segments: Array[MeshInstance3D] = []
 var camera := Camera3D.new()
@@ -25,7 +28,11 @@ var _shake := 0.0
 
 func _ready() -> void:
 	meshes = Stage.load_kit()
-	_build_stage()
+	for filename in DirAccess.get_files_at("res://levels"):
+		if filename.ends_with(".txt"):
+			level_files.append(filename)
+	level_files.sort()
+	add_child(camera)
 
 	food_model.mesh = meshes["food"]
 	add_child(food_model)
@@ -40,11 +47,16 @@ func _ready() -> void:
 	status_label.add_theme_font_size_override("font_size", 28)
 	status_label.add_theme_constant_override("outline_size", 6)
 
-	_sync_all()
+	_restart()
 
 
 ## Input arrives as events, so even a tap shorter than one frame is never missed.
 func _unhandled_input(event: InputEvent) -> void:
+	if event is InputEventKey and event.pressed and not event.echo:
+		if event.keycode == KEY_N:
+			level_index = (level_index + 1) % level_files.size()
+			_restart()
+			return
 	if session.over:
 		if event.is_action_pressed("ui_accept"):
 			_restart()
@@ -72,10 +84,10 @@ func _process(delta: float) -> void:
 
 
 ## Sky, light, and tiles live in app/stage.gd; the camera follows the head.
-func _build_stage() -> void:
-	add_child(Stage.new(session.board.tiles, meshes))
-	add_child(camera)
-	camera.position = _center(session.dragon.body[0]) + CAMERA_OFFSET
+# func _build_stage() -> void:
+# 	add_child(Stage.new(session.board.tiles, meshes))
+# 	add_child(camera)
+# 	camera.position = _center(session.dragon.body[0]) + CAMERA_OFFSET
 
 
 ## Ease toward the head each frame, so the camera glides while the dragon steps.
@@ -103,7 +115,28 @@ func _on_crash() -> void:
 
 
 func _restart() -> void:
-	session = Session.new(GRID)
+	if level_files.is_empty():
+		push_error("No .txt levels found in res://levels")
+		set_process(false)
+		set_process_unhandled_input(false)
+		return
+
+	var path := "res://levels/" + level_files[level_index]
+	var board := Level.load_board(path)
+	if board == null:
+		push_error("Could not load level: " + path)
+		set_process(false)
+		set_process_unhandled_input(false)
+		return
+
+	session = Session.new(board.size, board)
+
+	if stage != null:
+		remove_child(stage)
+		stage.queue_free()
+	stage = Stage.new(board.tiles, meshes)
+	add_child(stage)
+
 	_clock = 0.0
 	_shake = 0.0
 	camera.position = _center(session.dragon.body[0]) + CAMERA_OFFSET
@@ -111,7 +144,8 @@ func _restart() -> void:
 
 
 func _sync_all() -> void:
-	status_label.text = "Press an arrow key to begin"
+	var level_name := level_files[level_index].get_basename()
+	status_label.text = "%s\nArrow keys to begin · N for next level" % level_name
 	status_label.visible = true
 	_draw_food_and_score()
 	_draw_dragon()

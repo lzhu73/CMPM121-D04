@@ -10,15 +10,11 @@ func test_nothing_moves_until_the_first_arrow_key() -> void:
 	assert_eq(session.dragon.body[0], start_head)
 	assert_true(not session.over)
 
-	#reversing into the neck should also not start the run
+	# Left starts the run. The dragon keeps moving right to avoid its neck.
 	session.turn(Vector2i.LEFT)
 	session.tick()
-	assert_eq(session.dragon.body[0], start_head)
-
-	#a valid direction starts movement
-	session.turn(Vector2i.RIGHT)
-	session.tick()
-	assert_eq(session.dragon.body.front(), start_head + Vector2i(1, 0))
+	assert_true(session.started)
+	assert_eq(session.dragon.body[0], start_head + Vector2i.RIGHT)
 
 
 func test_a_tick_moves_the_dragon_head() -> void:
