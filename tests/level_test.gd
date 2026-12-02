@@ -7,7 +7,7 @@ func test_tide_pool_loads_from_text() -> void:
 	if board == null:
 		return
 
-	assert_eq(board.size, Vector2i(16, 10))
+	assert_eq(board.size, Vector2i(28, 18))
 	assert_eq(board.kind_at(Vector2i(0, 0)), "wall")
 	assert_eq(board.kind_at(Vector2i(3, 2)), "water")
 	assert_eq(board.kind_at(Vector2i(8, 5)), "floor")
@@ -44,6 +44,6 @@ func test_session_uses_the_loaded_level() -> void:
 
 	assert_eq(session.board, board)
 	assert_eq(session.board.kind_at(Vector2i(3, 2)), "water")
-	assert_eq(session.dragon.body[0], Vector2i(8, 5))
+	assert_eq(session.dragon.body[0], Vector2i(14, 9))
 	assert_true(not session.board.is_solid(session.food))
 	assert_true(session.food not in session.dragon.body)
