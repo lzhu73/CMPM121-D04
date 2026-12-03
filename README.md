@@ -9,7 +9,9 @@ Use the arrow keys to guide the sea serpent to find food (fish) through it's cav
 
 ## How to Play
 
-- 
+- Arrow Keys: Steer the sea serpent (up, down, left, right)
+- `n`: Go to the next level
+- `Space` or `Enter`: To play the level again after colliding with something
 
 
 
