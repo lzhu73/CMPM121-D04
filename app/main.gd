@@ -14,6 +14,7 @@ const DIRECTIONS := {
 	"ui_right": Vector2i.RIGHT,
 }
 
+var TICK_SECONDS = BASE_TICK_SECONDS
 var session: Session
 var level_files: PackedStringArray = []
 var level_index := 0
@@ -26,7 +27,6 @@ var score_label := Label.new()
 var status_label := Label.new()
 var _clock := 0.0
 var _shake := 0.0
-var TICK_SECONDS = BASE_TICK_SECONDS
 
 
 func _ready() -> void:
