@@ -14,7 +14,7 @@ const DIRECTIONS := {
 	"ui_right": Vector2i.RIGHT,
 }
 
-var TICK_SECONDS = BASE_TICK_SECONDS
+var tick_seconds := BASE_TICK_SECONDS
 var session: Session
 var level_files: PackedStringArray = []
 var level_index := 0
@@ -25,6 +25,7 @@ var camera := Camera3D.new()
 var food_model := MeshInstance3D.new()
 var score_label := Label.new()
 var status_label := Label.new()
+var board: Board
 var _clock := 0.0
 var _shake := 0.0
 
@@ -88,8 +89,8 @@ func _unhandled_input(event: InputEvent) -> void:
 func _process(delta: float) -> void:
 	if not session.over:
 		_clock += delta
-		while _clock >= TICK_SECONDS:
-			_clock -= TICK_SECONDS
+		while _clock >= tick_seconds:
+			_clock -= tick_seconds
 			var was_over := session.over
 			session.tick()
 			water_boost()
@@ -141,7 +142,7 @@ func _restart() -> void:
 		return
 
 	var path := "res://levels/" + level_files[level_index]
-	var board := Level.load_board(path)
+	board = Level.load_board(path)
 	if board == null:
 		push_error("Could not load level: " + path)
 		set_process(false)
@@ -156,6 +157,7 @@ func _restart() -> void:
 	stage = Stage.new(board.tiles, meshes)
 	add_child(stage)
 
+	tick_seconds = BASE_TICK_SECONDS
 	_clock = 0.0
 	_shake = 0.0
 	camera.position = _center(session.dragon.body[0]) + CAMERA_OFFSET
@@ -207,9 +209,9 @@ func _draw_dragon() -> void:
 func water_boost() -> void:
 	var head := session.dragon.body[0]
 	if session.board.kind_at(head) == "water":
-		TICK_SECONDS = WATER_TICK_SECONDS
+		tick_seconds = WATER_TICK_SECONDS
 	else:
-		TICK_SECONDS = BASE_TICK_SECONDS
+		tick_seconds = BASE_TICK_SECONDS
 
 
 func _tile_at(cell: Vector2i):
