@@ -3,7 +3,9 @@
 extends Node3D
 
 # const GRID := Vector2i(48, 48)  # your call: bigger grids make the dragon feel finer
-const TICK_SECONDS := 0.15
+
+const BASE_TICK_SECONDS := 0.15
+const WATER_TICK_SECONDS := 0.08
 const CAMERA_OFFSET := Vector3(0, 11, 7.5)  # above and behind the head
 const DIRECTIONS := {
 	"ui_up": Vector2i.UP,
@@ -24,6 +26,7 @@ var score_label := Label.new()
 var status_label := Label.new()
 var _clock := 0.0
 var _shake := 0.0
+var TICK_SECONDS = BASE_TICK_SECONDS
 
 
 func _ready() -> void:
@@ -89,6 +92,7 @@ func _process(delta: float) -> void:
 			_clock -= TICK_SECONDS
 			var was_over := session.over
 			session.tick()
+			water_boost()
 			_draw_dragon()
 			_draw_food_and_score()
 			if session.over and not was_over:
@@ -199,6 +203,17 @@ func _draw_dragon() -> void:
 		segment.position = _center(cell)
 		segment.rotation = Vector3(0, placed[i][1] * PI / 2, 0)
 
+
+func water_boost() -> void:
+	var head := session.dragon.body[0]
+	if session.board.kind_at(head) == "water":
+		TICK_SECONDS = WATER_TICK_SECONDS
+	else:
+		TICK_SECONDS = BASE_TICK_SECONDS
+
+
+func _tile_at(cell: Vector2i):
+	return session.board.tiles[cell.y][cell.x]
 
 func _center(cell: Vector2i) -> Vector3:
 	return Vector3(cell.x + 0.5, 0, cell.y + 0.5)
