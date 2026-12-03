@@ -1,3 +1,19 @@
+## Under the Sea
+
+Use the arrow keys to guide the sea serpent to find food (fish) through it's cave and use the water tiles to swim faster.
+
+- Play here: https://lzhu73.github.io/CMPM121-D04/
+
+
+![alt text](<Screenshot 2026-12-03 at 1.26.54 PM.png>)
+
+## How to Play
+
+- 
+
+
+
+
 # D4 dev starter (proof of concept)
 
 A voxel dragon on a grid, snake rules: Godot and Blender, driven from text, with the same task
