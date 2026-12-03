@@ -18,8 +18,9 @@ Use the arrow keys to guide the sea serpent to find food (fish) through it's cav
 
 
 
-# D4 dev starter (proof of concept)
+# D4 dev starter
 
+- In `DESIGN.md` is where you will find the how to add a tile kind.
 A voxel dragon on a grid, snake rules: Godot and Blender, driven from text, with the same task
 habits as D3. The dragon moves and turns; food, growth, and collisions are yours to add,
 in `core/session.gd`.
