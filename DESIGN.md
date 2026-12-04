@@ -35,7 +35,8 @@ already here from the starter; keep them accurate as you change things.
 
 ## Adding a tile kind
 
-_The steps a teammate would follow, naming your actual files._
+- To make a new tile we first designed it in 'tools/build_art.py' and then added it in out levels using text files.
+- Another way of doing it would be to design it in 'tools/build_art.py' and then build it in 'core/board.gd' by adding the tiles name to TILES dictionary and the defining the rules of the tile.
 
 ## Patterns, and what they bought us
 
@@ -60,5 +61,5 @@ Claims about how Godot or Blender behaves, checked against the documentation for
 versions we run (Godot 4.7, Blender 5.2). Add a row when a decision depends on one.
 
 | Claim | Source (link) | How we checked it |
-| --- | --- | --- |
-| _what the tool does_ | _manual page or source file_ | _what we ran or looked at_ |
+
+| Help add more properites to our tiles | https://docs.blender.org/manual/en/5.2/render/shader_nodes/shader/principled.html | Our water tiles are transparent so you can see food and the snake when in it |
