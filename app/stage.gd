@@ -6,7 +6,7 @@ extends Node3D
 
 const SKY_TOP := Color("8594de")
 const HORIZON := Color("62bfd1")  # dusk; the fog uses it too, so the floor melts into the sky
-const EARTH := Color("3a2f2a")  # warm dark ground beyond the board
+const EARTH := Color("2a323a")  # warm dark ground beyond the board
 
 var rng := RandomNumberGenerator.new()  # seeded, so the stage looks the same every load
 
