@@ -99,7 +99,9 @@ def make_materials():
         "t": pbr_material("Moss", "#35A465", roughness=0.9),
         "w": pbr_material("Brick", "#000437", roughness=0.9),
         "v": pbr_material("Water", "#87CEFA", opacity=0.1),
-        "f": pbr_material("Fish", "#e6953eff", roughness= 1 )
+        "f": pbr_material("Fish", "#e6953eff", roughness= 1 ),
+        "p": pbr_material("Shrimp", "#ff7a6b", roughness=0.6),
+        "k": pbr_material("Octopus", "#9b4dca", roughness=0.5),
     })
 
 
@@ -212,21 +214,21 @@ def build_tail(bm):
 
 def build_food(bm):
     voxels(bm, ["""
-    .ff.
-    ffff
-    .ff.
-    ..f.
-    """, """
-    .ff.
-    wffw
-    ..f.
-    ....
-    """, """
-    .f..
-    .f..
-    ....
+        .ff.
+        ffff
+        .ff.
+        ..f.
+        """, """
+        .ff.
+        wffw
+        ..f.
+        ....
+        """, """
+        .f..
+        .f..
+        ....
 
-    """])
+        """])
 
 def build_floor(bm):
     voxels(bm, ["""
@@ -247,12 +249,47 @@ def build_wall(bm):
 
 def build_water(bm):
     voxels(bm, ["""
-    vvvv
-    vvvv
-    vvvv
-    vvvv
-    """] * 3)
+        vvvv
+        vvvv
+        vvvv
+        vvvv
+        """] * 3)
 
+def build_shrimp(bm):
+    voxels(bm,  ["""
+        ....
+        .pp.
+        pppp
+        p...
+        """, """
+        ..p.
+        .pp.
+        pe..
+        ....
+        """, """
+        ..p.
+        ....
+        ....
+        ....
+        """])
+
+def build_octopus(bm):
+    voxels(bm, ["""
+        k..k
+        .kk.
+        .kk.
+        k..k
+        """, """
+        .kk.
+        ekke
+        kkkk
+        .kk.
+        """, """
+        ....
+        .kk.
+        .kk.
+        ....
+        """])
 
 PIECES = {  # the dragon kit; the game finds each mesh by these names
     "head": build_head,
@@ -300,7 +337,7 @@ def lay_out_kit(scene):
     """One row per registry, so a GLB viewer shows a tidy catalog instead of every piece
     stacked on the origin. Each mesh is still modeled around its own cell's center."""
     spacing = 1.5
-    for row, registry in enumerate([PIECES, TILES, {"food": build_food}]):
+    for row, registry in enumerate([PIECES, TILES, {"food": build_food, "shrimp": build_shrimp, "octopus": build_octopus}]):
         for column, (name, build) in enumerate(registry.items()):
             make_object(scene, name, build, location=(column * spacing, -row * spacing, 0))
 

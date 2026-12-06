@@ -1,6 +1,6 @@
 ## Under the Sea
 
-Use the arrow keys to guide the sea serpent to find food (fish) through it's cave and use the water tiles to swim faster.
+Use the arrow keys to guide the sea serpent to find food (fish) to gain a point or get power ups (Shrimp and Octopus)through it's cave and use the water tiles to swim faster.
 
 - Play here: https://lzhu73.github.io/CMPM121-D04/
 
