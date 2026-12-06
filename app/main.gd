@@ -4,15 +4,7 @@ extends Node3D
 
 # const GRID := Vector2i(48, 48)  # your call: bigger grids make the dragon feel finer
 
-const BASE_TICK_SECONDS := 0.15
-const WATER_TICK_SECONDS := 0.08
 const CAMERA_OFFSET := Vector3(0, 11, 7.5)  # above and behind the head
-const POWERUP_SECONDS := 6.0  # how long an effect lasts
-const POWERUP_DELAY := 8.0  # pause before the next power-up appears
-const POWERUPS := {  # kit mesh name -> {label, tick speed multiplier}
-	"shrimp": {"label": "Shrimp Rush", "speed": 0.6},  # shorter tick = faster
-	"octopus": {"label": "Octopus Ink", "speed": 1.7},  # longer tick = slow motion
-}
 const DIRECTIONS := {
 	"ui_up": Vector2i.UP,
 	"ui_down": Vector2i.DOWN,
@@ -20,7 +12,7 @@ const DIRECTIONS := {
 	"ui_right": Vector2i.RIGHT,
 }
 
-var tick_seconds := BASE_TICK_SECONDS
+var tick_seconds := Powerups.BASE_TICK_SECONDS
 var session: Session
 var level_files: PackedStringArray = []
 var level_index := 0
@@ -33,11 +25,6 @@ var score_label := Label.new()
 var status_label := Label.new()
 var board: Board
 var powerup_model := MeshInstance3D.new()
-var powerup := ""  # kind sitting on the board, "" when none
-var powerup_cell := Vector2i.ZERO
-var effect := ""  # kind currently active, "" when none
-var effect_left := 0.0
-var spawn_in := POWERUP_DELAY
 var _clock := 0.0
 var _shake := 0.0
 
@@ -108,14 +95,20 @@ func _process(delta: float) -> void:
 			_clock -= tick_seconds
 			var was_over := session.over
 			session.tick()
-			water_boost()
+			tick_seconds = session.powerups.tick_seconds(
+				session.board.kind_at(session.dragon.body[0]), session.effect
+			)
 			_draw_dragon()
 			_draw_food_and_score()
 			if session.over and not was_over:
 				_on_crash()
 				break
 
-	_update_powerups(delta)
+	session.update_powerups(delta)
+	powerup_model.visible = session.powerup != ""
+	if powerup_model.visible:
+		powerup_model.mesh = meshes[session.powerup]
+		powerup_model.position = _center(session.powerup_cell)
 	_follow(delta)
 
 
@@ -166,11 +159,8 @@ func _restart() -> void:
 	stage = Stage.new(board.tiles, meshes)
 	add_child(stage)
 
-	tick_seconds = BASE_TICK_SECONDS
-	effect = ""
-	powerup = ""
+	tick_seconds = Powerups.BASE_TICK_SECONDS
 	powerup_model.visible = false
-	spawn_in = POWERUP_DELAY
 	_clock = 0.0
 	_shake = 0.0
 	camera.position = _center(session.dragon.body[0]) + CAMERA_OFFSET
@@ -199,8 +189,11 @@ func _draw_food_and_score() -> void:
 	if food_model.visible:
 		food_model.position = _center(session.food)
 	score_label.text = "Score: %d" % session.score
-	if effect != "":
-		score_label.text += "   %s %ds" % [POWERUPS[effect]["label"], ceili(effect_left)]
+	if session.effect != "":
+		score_label.text += (
+			"   %s %ds"
+			% [session.powerups.pickups[session.effect].label, ceili(session.effect_left)]
+		)
 
 
 func _draw_dragon() -> void:
@@ -219,44 +212,6 @@ func _draw_dragon() -> void:
 		segment.mesh = meshes[Kit.Piece.keys()[placed[i][0]].to_lower()]
 		segment.position = _center(cell)
 		segment.rotation = Vector3(0, placed[i][1] * PI / 2, 0)
-
-
-func water_boost() -> void:
-	var head := session.dragon.body[0]
-	tick_seconds = (
-		WATER_TICK_SECONDS if session.board.kind_at(head) == "water" else BASE_TICK_SECONDS
-	)
-	if effect != "":
-		tick_seconds *= POWERUPS[effect]["speed"]
-
-
-func _update_powerups(delta: float) -> void:
-	if not session.started or session.over:
-		return
-	effect_left -= delta
-	if effect_left <= 0.0:
-		effect = ""
-	if powerup == "":
-		spawn_in -= delta
-		if spawn_in <= 0.0:
-			_spawn_powerup()
-	elif session.dragon.body[0] == powerup_cell:
-		effect = powerup
-		effect_left = POWERUP_SECONDS
-		powerup = ""
-		powerup_model.visible = false
-		spawn_in = POWERUP_DELAY
-
-
-func _spawn_powerup() -> void:
-	var cell := Vector2i(randi_range(0, board.size.x - 1), randi_range(0, board.size.y - 1))
-	if board.kind_at(cell) == "wall" or cell == session.food or cell in session.dragon.body:
-		return  # unlucky pick; try again next frame
-	powerup = POWERUPS.keys().pick_random()
-	powerup_cell = cell
-	powerup_model.mesh = meshes[powerup]
-	powerup_model.position = _center(cell)
-	powerup_model.visible = true
 
 
 func _tile_at(cell: Vector2i):

@@ -115,3 +115,34 @@ func test_chasing_own_tail_is_safe() -> void:
 	session.tick()
 	assert_true(not session.over)
 	assert_eq(session.dragon.body[0], Vector2i(5, 4))
+
+
+func test_shrimp_changes_speed_for_six_seconds() -> void:
+	var session := Session.new(Vector2i(10, 10))
+	session.turn(Vector2i.RIGHT)
+	session.powerup = "shrimp"
+	session.powerup_cell = session.dragon.body[0] + Vector2i.RIGHT
+	session.tick()
+	session.update_powerups(0.0)
+	assert_almost_eq(session.powerups.tick_seconds("floor", session.effect), 0.09)
+	session.update_powerups(6.0)
+	assert_almost_eq(session.powerups.tick_seconds("floor", session.effect), 0.15)
+
+
+func test_octopus_changes_speed_for_six_seconds() -> void:
+	var session := Session.new(Vector2i(10, 10))
+	session.turn(Vector2i.RIGHT)
+	session.powerup = "octopus"
+	session.powerup_cell = session.dragon.body[0] + Vector2i.RIGHT
+	session.tick()
+	session.update_powerups(0.0)
+	assert_almost_eq(session.powerups.tick_seconds("floor", session.effect), 0.255)
+	session.update_powerups(6.0)
+	assert_almost_eq(session.powerups.tick_seconds("floor", session.effect), 0.15)
+
+
+func test_water_boost_only_applies_on_water_and_stacks_with_shrimp() -> void:
+	var rules := Powerups.new()
+	assert_almost_eq(rules.tick_seconds("water", ""), 0.08)
+	assert_almost_eq(rules.tick_seconds("floor", ""), 0.15)
+	assert_almost_eq(rules.tick_seconds("water", "shrimp"), 0.048)

@@ -9,8 +9,18 @@ Our creature is a Sea Serpent, he it eats fish and lives in a cave by the sea. W
 
 ## Menu choices
 
-| Power Ups | Sytems | Different food the Serpent can eat to gain different effects or bonuses |
+| Item | Group | Done when |
+| --- | --- | --- |
+| Powerups | Systems | Each of our three speed effects has a class and a test. A fourth effect only needs to be registered. |
 | Levels in text files | Language | Make at least three levels with different terrain setups |
+
+## Powerups
+
+Shrimp Rush and Octopus Ink change speed for six seconds after collection.
+Water Boost applies while the head is on water and stacks with either pickup.
+Each class in `core/powerups.gd` implements `multiplier(tile, effect)`.
+Register another pickup in `pickups` or a terrain effect in `terrain`.
+The tests are in `tests/session_test.gd`.
 
 ## Words we use
 
