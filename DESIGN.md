@@ -1,8 +1,5 @@
 # Design
 
-Fill this in as you go. Your partner, future teammates, and the review bot read it
-to learn where your project is headed. Replace each _italic prompt_.
-
 ## Target
 
 Our creature is a Sea Serpent, he it eats fish and lives in a cave by the sea. We want it to feel like our serpent is just looking for food and trying not to get knocked out by the wall.
@@ -11,16 +8,22 @@ Our creature is a Sea Serpent, he it eats fish and lives in a cave by the sea. W
 
 | Item | Group | Done when |
 | --- | --- | --- |
-| Powerups | Systems | Each of our three speed effects has a class and a test. A fourth effect only needs to be registered. |
-| Levels in text files | Language | Make at least three levels with different terrain setups |
+| Powerups | Systems | All three effects use the same method and each has a test. We can add a fourth speed effect by writing its class and registering it. |
+| Levels in text files | Language | The game loads three different caves from text. Adding a level only takes a new text file. A test loads every level and checks that the starting body has room. |
 
-## Powerups
+### Powerups
 
 Shrimp Rush and Octopus Ink change speed for six seconds after collection.
 Water Boost applies while the head is on water and stacks with either pickup.
 Each class in `core/powerups.gd` implements `multiplier(tile, effect)`.
 Register another pickup in `pickups` or a terrain effect in `terrain`.
 The tests are in `tests/session_test.gd`.
+
+### Levels in text files
+
+Tide Pool, Reef Pass, and Split Cave are in `levels/`. Each character describes one cell. The game reads the filenames in sorted order, so to add a fourth cave, copy a level to `levels/04_new_cave.txt` and edit the layout. Keep the rows the same width. Leave the center cell and the three cells to its left clear for the starting body.
+
+`tests/level_test.gd` loads every text level and checks each starting body cell against the board. It also checks known cells in Tide Pool, so swapping the meanings of two symbols would show up in a test.
 
 ## Words we use
 
@@ -40,36 +43,35 @@ already here from the starter; keep them accurate as you change things.
 
 ## Where things live
 
-- Rules (`core/`): `core/session.gd`, `core/board.gd`, and `core/dragon.gd` own the grid rules like the movement, food, collisions, and tile types.
-- Drawing & Input: (`app/`): `app/main.gd` listens for keyboard presses to call `session.turn()`, steps the game forward with `session.tick()`, and reads `session` state (`dragon.body`, `food`, `score`, `over`) to draw the 3D scene and HUD.
+- `core/dragon.gd` stores the body and queues turns. `core/session.gd` checks what the head hits after each move and updates the run.
+- `core/board.gd` defines which tiles are solid. `core/level.gd` reads the level text into a board.
+- `app/main.gd` passes arrow keys to the session, calls each tick, and shows the serpent, pickups, and score. `app/stage.gd` draws the terrain.
+- `tools/build_art.py` builds the meshes and materials in `art/dragon_kit.glb`. Change the Python builder to make an art change reproducible.
 
 ## Adding a tile kind
 
-- To make a new tile we first designed it in 'tools/build_art.py' and then added it in out levels using text files.
-- Another way of doing it would be to design it in 'tools/build_art.py' and then build it in 'core/board.gd' by adding the tiles name to TILES dictionary and the defining the rules of the tile.
+1. Pick a name and an unused character. For example, use `rock` and `R` for a solid rock.
+2. In `core/board.gd`, add `"rock": {"solid": true}` to `Board.TILES`. The collision check already calls `board.is_solid()`.
+3. In `tools/build_art.py`, add a mesh builder such as `build_rock(bm)`. Use `build_wall(bm)` as a starting point. Register `"rock": build_rock` in the Python `TILES` dictionary. The stage looks up the mesh by the exact tile name.
+4. In `core/level.gd`, add `"R": "rock"` to `LEGEND`. Replace a cell in a level with `R` and keep the starting body clear.
+5. In `tests/level_test.gd`, check that the edited cell loads as `rock` and is solid. In `Session._spawn_powerup()`, use `board.is_solid(cell)` for the spawn check when adding another solid kind. The current check specifically excludes walls.
+6. Run `deno task art`, then `deno task ci`. Open the level with `deno task dev` and check the tile's appearance and collision.
 
 ## Patterns, and what they bought us
 
-_Each pattern you used on purpose, where it is, and what it made easier (or harder).
-Where a SOLID principle explains why it helped (for example, open/closed: a new tile
-kind or powerup is added, not edited in), say which one._
+- **Strategy.** Shrimp Rush, Octopus Ink, and Water Boost each decide when their multiplier applies. To add another speed effect, give it the same method and register it in `pickups` or `terrain`. The movement loop can use it as written.
+- **Flyweight.** Each straight segment uses the same straight mesh. Growing by one segment needs another position and rotation for the mesh. The stage also groups cells of the same tile kind into a single `MultiMesh`.
 
 ## One idea we carried over
 
-_Pick one idea you used earlier this quarter in TypeScript (for example a Command queue,
-a core kept apart from the framework, data-driven content, or a boundary gate) and
-describe its transfer at three levels:_
-
-- _**The problem:** what goes wrong without it, in any engine or language._
-- _**The practice:** what we do about it, the same here as in our TypeScript Demos._
-- _**The mechanism:** how Godot, GDScript, or Blender does it, and what changed from
-  TypeScript (what got easier, what got harder, what we had to give up)._
+- **Problem.** In D3 we wanted to check what happened when a player gathered something. In D4 we wanted to check what happened when the serpent ate a fish. If those rules lived in the drawing code, both tests would need a running game screen.
+- **Practice.** We kept the rules in `core/` and let the client draw the result. A D4 test can put a fish directly in front of the head, advance one tick, and check the score and body length.
+- **Mechanism.** In D3 our boundary check followed TypeScript imports to catch Phaser leaking into the core. GDScript classes can refer to each other by `class_name` without an import. Here the check reads what each core script extends and looks for engine names such as `Input`. The rules run as `RefCounted` objects in headless Godot.
 
 ## Sources we relied on
 
-Claims about how Godot or Blender behaves, checked against the documentation for the
-versions we run (Godot 4.7, Blender 5.2). Add a row when a decision depends on one.
+| Claim | Source | How we checked it |
+| --- | --- | --- |
+| Blender's glTF exporter can preserve partial material transparency through the Principled shader's Alpha input. | [Blender 5.2 glTF exporter manual, Alpha Modes](https://docs.blender.org/manual/en/5.2/addons/import_export/scene_gltf2.html#alpha-modes) | The builder sets Water opacity to 0.1. The exported GLB has `alphaMode: BLEND`. After importing it in Godot 4.7.2, the water mesh's material still reports an alpha of 0.10. The transparent tile lets us see the serpent on water. |
+| A web export can include plain text level files through the non-resource include filter. | [Godot 4.7, Resource options](https://docs.godotengine.org/en/4.7/tutorials/export/exporting_projects.html#resource-options) | Our Web preset includes `levels/*`, the same folder the game scans for its cave layouts. |
 
-| Claim | Source (link) | How we checked it |
-
-| Help add more properites to our tiles | https://docs.blender.org/manual/en/5.2/render/shader_nodes/shader/principled.html | Our water tiles are transparent so you can see food and the snake when in it |
