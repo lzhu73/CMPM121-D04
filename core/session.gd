@@ -1,6 +1,8 @@
 class_name Session
 extends RefCounted
 
+signal crashed
+
 const NO_FOOD := Vector2i(-1, -1)
 
 const POWERUP_SECONDS := 6.0  # how long an effect lasts
@@ -50,6 +52,7 @@ func tick() -> void:
 	var head := dragon.body[0]
 	if board.is_solid(head) or head in dragon.body.slice(1):
 		over = true
+		crashed.emit()
 		return
 
 	if head == food:

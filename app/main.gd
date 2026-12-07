@@ -93,16 +93,14 @@ func _process(delta: float) -> void:
 		_clock += delta
 		while _clock >= tick_seconds:
 			_clock -= tick_seconds
-			var was_over := session.over
 			session.tick()
+			if session.over:
+				break
 			tick_seconds = session.powerups.tick_seconds(
 				session.board.kind_at(session.dragon.body[0]), session.effect
 			)
 			_draw_dragon()
 			_draw_food_and_score()
-			if session.over and not was_over:
-				_on_crash()
-				break
 
 	session.update_powerups(delta)
 	powerup_model.visible = session.powerup != ""
@@ -126,6 +124,8 @@ func _follow(delta: float) -> void:
 
 
 func _on_crash() -> void:
+	_draw_dragon()
+	_draw_food_and_score()
 	_shake = 1.0
 	for i in session.dragon.body.size():
 		segments[i].rotation.x = randf_range(-0.06, 0.06)
@@ -152,6 +152,7 @@ func _restart() -> void:
 		return
 
 	session = Session.new(board.size, board)
+	session.crashed.connect(_on_crash)
 
 	if stage != null:
 		remove_child(stage)
